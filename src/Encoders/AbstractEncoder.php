@@ -18,4 +18,20 @@ abstract class AbstractEncoder
     {
         //
     }
+
+    /**
+     * Encode data as data sub-blocks of at most 255 bytes each.
+     */
+    protected function encodeDataSubBlocks(string $data): string
+    {
+        // Before PHP 8.2, str_split('') produces a zero-length block, which ends the extension.
+        if ($data === '') {
+            return '';
+        }
+
+        return implode('', array_map(
+            fn(string $block): string => pack('C', strlen($block)) . $block,
+            str_split($data, 255),
+        ));
+    }
 }
